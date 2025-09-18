@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Attendance Tracker</title>
+  <link rel="icon" type="image/png" href="./images/images.jpg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.4/dist/boxicons.js" integrity="sha512-kWH92pHUC/rcjpSMu19lT+H6TlZwZCAftg9AuSw+AVYSdEKSlXXB8o6g12mg5f+Pj5xO40A7ju2ot/VdodCthw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  
+
+</head>
+<body class="bg-white" style="background: url(./images/Buy\ and\ Bulk\ Business\ email.jpg) ; background-position: center; background-size: cover; background-attachment: fixed;">
+
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 w-full">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-6">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-center sm:text-left mb-4 sm:mb-0">Attendance Tracker</h1>
+        <div class="text-center sm:text-right">
+            <p id="currentDate" class="text-base sm:text-lg font-medium"></p>
+            <p id="currentDay" class="text-red-600 text-lg sm:text-xl font-semibold"></p>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto shadow-lg rounded-lg">
+        <table class="w-full border-collapse">
+            <thead>
+                <tr class="bg-purple-200">
+                    <th class="px-4 py-3 font-semibold text-lg sm:text-xl md:text-2xl text-left">Branch</th>
+                    <th class="px-4 py-3 font-semibold text-lg sm:text-xl md:text-2xl">Presents</th>
+                    <th class="px-4 py-3 font-semibold text-lg sm:text-xl md:text-2xl">Absents</th>
+                </tr>
+            </thead>
+            <tbody id="report-body" class="bg-white">
+                <tr>
+                    <td class="border-t px-4 py-3 text-base sm:text-lg">Coimbatore</td>
+                    <td id="coimbatore-present" class="border-t px-4 py-3 text-center text-base sm:text-lg"></td>
+                    <td id="coimbatore-absent" class="border-t px-4 py-3 text-center text-base sm:text-lg"></td>
+                </tr>
+                <tr>
+                    <td class="border-t px-4 py-3 text-base sm:text-lg">Tirupur</td>
+                    <td id="tirupur-present" class="border-t px-4 py-3 text-center text-base sm:text-lg"></td>
+                    <td id="tirupur-absent" class="border-t px-4 py-3 text-center text-base sm:text-lg"></td>
+                </tr>
+                <tr>
+                    <td class="border-t px-4 py-3 text-base sm:text-lg">Udumalpet</td>
+                    <td id="udumalpet-present" class="border-t px-4 py-3 text-center text-base sm:text-lg"></td>
+                    <td id="udumalpet-absent" class="border-t px-4 py-3 text-center text-base sm:text-lg"></td>
+                </tr>
+                <tr class="bg-purple-300">
+                    <td class="px-4 py-3 text-base sm:text-lg font-bold">Total</td>
+                    <td id="total-present" class="px-4 py-3 text-center text-base sm:text-lg font-bold"></td>
+                    <td id="total-absent" class="px-4 py-3 text-center text-base sm:text-lg font-bold"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex justify-end mt-6 space-x-4">
+        <button id="clearDataBtn" class="px-6 py-3 text-base sm:text-lg bg-red-600 text-white rounded-lg hover:bg-red-700">
+            Clear Data
+        </button>
+        <button id="viewDetailsBtn" class="px-6 py-3 text-base sm:text-lg bg-purple-400 text-white rounded-lg hover:bg-purple-500">
+            View Details
+        </button>
+    </div>
+
+    <div id="details-container" class="mt-6 hidden">
+        <h2 class="text-xl sm:text-2xl font-bold text-center mb-6">Attendance Details</h2>
+        <div id="attendance-details" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
+
+<script>
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAl8JjUTP50M7vP0tSvDvgsv5MnJiQrgb0",
+  authDomain: "attendance-tracker-a6039.firebaseapp.com",
+  projectId: "attendance-tracker-a6039",
+  storageBucket: "attendance-tracker-a6039.firebasestorage.app",
+  messagingSenderId: "524847033074",
+  appId: "1:524847033074:web:c57bf80144e86a3c49be6b",
+  measurementId: "G-M3LNC1BDP3"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+document.addEventListener("DOMContentLoaded", () => {
+    const now = new Date();
+    const day = String(now.getUTCDate()).padStart(2, '0');
+    const month = String(now.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-based
+    const year = now.getUTCFullYear();
+    const today = `${day}-${month}-${year}`;
+
+    document.getElementById("currentDate").textContent = today + " (UTC)";
+    document.getElementById("currentDay").textContent = now.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+
+    const branches = ['coimbatore', 'tirupur', 'udumalpet'];
+
+    const branchData = {};
+    branches.forEach(b => branchData[b] = { present: 0, absent: 0 });
+
+    function calculateAndRenderTotals() {
+        const grandTotalPresent = Object.values(branchData).reduce((sum, data) => sum + data.present, 0);
+        const grandTotalAbsent = Object.values(branchData).reduce((sum, data) => sum + data.absent, 0);
+        document.getElementById('total-present').textContent = grandTotalPresent;
+        document.getElementById('total-absent').textContent = grandTotalAbsent;
+    }
+
+    branches.forEach(branch => {
+        const docRef = db.collection('attendance').doc(`${branch}_${today}`);
+        docRef.onSnapshot(doc => {
+            let branchPresent = 0;
+            let branchAbsent = 0;
+            if (doc.exists) {
+                const teamsData = doc.data();
+                Object.values(teamsData).forEach(team => {
+                    team.forEach(employee => {
+                        if (employee.attendance === 'Present') {
+                            branchPresent++;
+                        } else {
+                            branchAbsent++;
+                        }
+                    });
+                });
+            }
+            document.getElementById(`${branch}-present`).textContent = branchPresent;
+            document.getElementById(`${branch}-absent`).textContent = branchAbsent;
+
+            branchData[branch] = { present: branchPresent, absent: branchAbsent };
+            calculateAndRenderTotals();
+        });
+    });
+});
+
+window.forceRefresh = () => {
+    const now = new Date();
+    const day = String(now.getUTCDate()).padStart(2, '0');
+    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const year = now.getUTCFullYear();
+    const today = `${day}-${month}-${year}`;
+    const branches = ['coimbatore', 'tirupur', 'udumalpet'];
+    const branchData = {};
+    branches.forEach(b => branchData[b] = { present: 0, absent: 0 });
+
+    function calculateAndRenderTotals() {
+        const grandTotalPresent = Object.values(branchData).reduce((sum, data) => sum + data.present, 0);
+        const grandTotalAbsent = Object.values(branchData).reduce((sum, data) => sum + data.absent, 0);
+        document.getElementById('total-present').textContent = grandTotalPresent;
+        document.getElementById('total-absent').textContent = grandTotalAbsent;
+    }
+
+    branches.forEach(branch => {
+        const docRef = db.collection('attendance').doc(`${branch}_${today}`);
+        docRef.onSnapshot(doc => {
+            let branchPresent = 0;
+            let branchAbsent = 0;
+            if (doc.exists) {
+                const teamsData = doc.data();
+                Object.values(teamsData).forEach(team => {
+                    team.forEach(employee => {
+                        if (employee.attendance === 'Present') {
+                            branchPresent++;
+                        } else {
+                            branchAbsent++;
+                        }
+                    });
+                });
+            }
+            document.getElementById(`${branch}-present`).textContent = branchPresent;
+            document.getElementById(`${branch}-absent`).textContent = branchAbsent;
+
+            branchData[branch] = { present: branchPresent, absent: branchAbsent };
+            calculateAndRenderTotals();
+        });
+    });
+};
+
+document.getElementById('viewDetailsBtn').addEventListener('click', () => {
+    const detailsContainer = document.getElementById('details-container');
+    const attendanceDetails = document.getElementById('attendance-details');
+    
+    // Clear previous details before showing new ones
+    attendanceDetails.innerHTML = '';
+    
+    detailsContainer.classList.toggle('hidden');
+
+    if (!detailsContainer.classList.contains('hidden')) {
+        const branches = ['coimbatore', 'tirupur', 'udumalpet'];
+        const now = new Date();
+        const day = String(now.getUTCDate()).padStart(2, '0');
+        const month = String(now.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-based
+        const year = now.getUTCFullYear();
+        const today = `${day}-${month}-${year}`;
+
+        branches.forEach(branch => {
+            const docRef = db.collection('attendance').doc(`${branch}_${today}`);
+            docRef.onSnapshot(doc => {
+                let presentees = [];
+                let absentees = [];
+                if (doc.exists) {
+                    const teamsData = doc.data();
+                    Object.values(teamsData).forEach(team => {
+                        team.forEach(employee => {
+                            if (employee.attendance === 'Present') {
+                                presentees.push(employee.name);
+                            } else {
+                                absentees.push(employee.name);
+                            }
+                        });
+                    });
+                }
+
+                // Create a container for each branch to avoid overwriting
+                let branchContainer = document.getElementById(`branch-details-${branch}`);
+                if (!branchContainer) {
+                    branchContainer = document.createElement('div');
+                    branchContainer.id = `branch-details-${branch}`;
+                    attendanceDetails.appendChild(branchContainer);
+                }
+
+                const card = `
+                  <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-4">${branch.charAt(0).toUpperCase() + branch.slice(1)}</h3>
+                    <div class="mb-4">
+                        <h4 class="font-semibold text-lg mb-2">Present</h4>
+                        <ul class="list-disc list-inside text-green-600">
+                          ${presentees.length > 0 ? presentees.map(name => `<li>${name}</li>`).join('') : '<li>No one present</li>'}
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2">Absent</h4>
+                        <ul class="list-disc list-inside text-red-600">
+                          ${absentees.length > 0 ? absentees.map(name => `<li>${name}</li>`).join('') : '<li>No one absent</li>'}
+                        </ul>
+                    </div>
+                  </div>
+                `;
+                branchContainer.innerHTML = card;
+            });
+        });
+    }
+});
+
+document.getElementById('clearDataBtn').addEventListener('click', () => {
+  Swal.fire({
+    title: 'Clear Attendance?',
+    text: 'Are you sure you want to clear all attendance data for today? This cannot be undone!',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, clear it!',
+    cancelButtonText: 'Cancel'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const branches = ['coimbatore', 'tirupur', 'udumalpet'];
+      const now = new Date();
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const year = now.getUTCFullYear();
+      const today = `${day}-${month}-${year}`;
+
+      const batch = db.batch();
+      branches.forEach(branch => {
+        const docRef = db.collection('attendance').doc(`${branch}_${today}`);
+        batch.delete(docRef);
+      });
+
+      Swal.fire({
+        title: 'Clearing data...',
+        text: 'Please wait while we clear the attendance records.',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      batch.commit()
+        .then(() => {
+          Swal.fire({
+            title: 'Success!',
+            text: 'Attendance data for today has been cleared.',
+            icon: 'success',
+            confirmButtonText: 'OK'
+          }).then(() => window.location.reload());
+        })
+        .catch((error) => {
+          console.error("Error clearing data: ", error);
+          Swal.fire({
+            title: 'Error!',
+            text: 'Failed to clear attendance data.',
+            icon: 'error',
+            confirmButtonText: 'Try Again'
+          });
+        });
+    }
+  });
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance Tracker - Coimbatore</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+   
+  </style>
+</head>
+<body class="overflow-x-auto bg-white text-gray-800 font-sans" style="background: url(./images/Buy\ and\ Bulk\ Business\ email.jpg); background-position: center; background-size: cover; background-repeat: no-repeat;">
+
+<div class="max-w-6xl mx-auto p-2 sm:p-4 md:p-6 w-full">
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-6 relative">
+    <h1 class="text-3xl sm:text-4xl font-bold text-center w-full">Attendance Tracker - Coimbatore</h1>
+    <div class="text-right absolute sm:static top-0 right-0 mt-12 sm:mt-0">
+      <p id="currentDate" class="text-base sm:text-lg font-medium"></p>
+      <p id="currentDay" class="text-red-600 text-lg sm:text-xl font-semibold"></p>
+    </div>
+  </div>
+
+  <h2 class="text-2xl sm:text-3xl font-medium mb-3">List of Teams</h2>
+  <div class="flex gap-2 mb-4 flex-wrap justify-between items-center">
+    <div id="teamButtons" class="flex gap-2 flex-wrap"></div>
+    <div class="flex justify-end gap-2 mb-4 flex-wrap">
+      <button id="showAddTeamCardBtn" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 action-btn">Add New Team</button>
+      <button id="showAddCardBtn" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 action-btn">Add New Member</button>
+      <button id="showDeleteTeamCardBtn" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 action-btn">Delete Team</button>
+      
+    </div>
+  </div>
+
+  <!-- Add Member Card -->
+  <div id="addMemberCard" class="max-w-md mx-auto mb-6 hidden">
+    <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+      <h3 class="text-xl font-semibold mb-4 text-center">Add New Member</h3>
+      <form id="addMemberForm" class="space-y-4">
+        <div>
+          <label class="block text-gray-700 mb-1 font-medium">Name</label>
+          <input type="text" id="newMemberName" class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-green-500 focus:border-transparent" placeholder="Enter name" required>
+        </div>
+        <div>
+          <label class="block text-gray-700 mb-1 font-medium">Team</label>
+          <select id="newMemberTeam" class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-green-500 focus:border-transparent" required title="Team Selection for New Member"></select>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded hover:bg-green-700 action-btn">Add Member</button>
+          <button type="button" onclick="document.getElementById('addMemberCard').classList.add('hidden')" class="flex-1 bg-gray-500 text-white py-2 rounded hover:bg-gray-600 action-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Team Card -->
+  <div id="addTeamCard" class="max-w-md mx-auto mb-6 hidden">
+    <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+      <h3 class="text-xl font-semibold mb-4 text-center">Add New Team</h3>
+      <form id="addTeamForm" class="space-y-4">
+        <div>
+          <label class="block text-gray-700 mb-1 font-medium">Team Name</label>
+          <input type="text" id="newTeamName" class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter team name" required>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700 action-btn">Add Team</button>
+          <button type="button" onclick="document.getElementById('addTeamCard').classList.add('hidden')" class="flex-1 bg-gray-500 text-white py-2 rounded hover:bg-gray-600 action-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Team Card -->
+  <div id="deleteTeamCard" class="max-w-md mx-auto mb-6 hidden">
+    <div class="bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+      <h3 class="text-xl font-semibold mb-4 text-center">Delete Team</h3>
+      <form id="deleteTeamForm" class="space-y-4">
+        <div>
+          <label class="block text-gray-700 mb-1 font-medium">Team</label>
+          <select id="deleteTeamSelect" class="w-full px-3 py-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-transparent" required title="Team Selection for Deletion"></select>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-red-600 text-white py-2 rounded hover:bg-red-700 action-btn">Delete Team</button>
+          <button type="button" onclick="document.getElementById('deleteTeamCard').classList.add('hidden')" class="flex-1 bg-gray-500 text-white py-2 rounded hover:bg-gray-600 action-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Attendance Table -->
+  <div class="overflow-x-auto shadow-lg rounded-lg mt-0 border border-gray-200">
+    <div style="max-height: 338px; overflow-y: auto;">
+      <table class="min-w-full border border-gray-300 text-xs sm:text-sm">
+        <thead class="sticky top-0 z-10">
+          <tr class="bg-green-600 text-white">
+            <th class="py-3 px-2 sm:px-4 border">S.no</th>
+            <th class="py-3 px-2 sm:px-4 border">Employees</th>
+            <th class="py-3 px-2 sm:px-4 border">Attendance</th>
+            <th class="py-3 px-2 sm:px-4 border">Permission</th>
+            <th class="py-3 px-2 sm:px-4 border">Cover letter</th>
+            <th class="py-3 px-2 sm:px-4 border">Action</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body" class="text-center bg-white"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="mt-6 flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2">
+    <div class="bg--500 text-black px-4 py-2 rounded shadow flex justify-between items-center w-full sm:w-28">
+      <span>Present</span><span id="presentCount" class="font-bold">0</span>
+    </div>
+    <div class="bg--500 text-black  px-4 py-2 rounded shadow flex justify-between items-center w-full sm:w-28">
+      <span>Absent</span><span id="absentCount" class="font-bold">0</span>
+    </div>
+    <button id="submitAttendanceBtn" class="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 action-btn">Submit Attendance</button>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
+
+<script>
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyAl8JjUTP50M7vP0tSvDvgsv5MnJiQrgb0",
+  authDomain: "attendance-tracker-a6039.firebaseapp.com",
+  projectId: "attendance-tracker-a6039",
+  storageBucket: "attendance-tracker-a6039.firebasestorage.app",
+  messagingSenderId: "524847033074",
+  appId: "1:524847033074:web:c57bf80144e86a3c49be6b",
+  measurementId: "G-M3LNC1BDP3"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const teams = {};
+let currentTeam = "SPI";
+
+function getAttendanceDocRef() {
+    const now = new Date();
+    const day = String(now.getUTCDate()).padStart(2, '0');
+    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const year = now.getUTCFullYear();
+    const today = `${day}-${month}-${year}`;
+    return db.collection('attendance').doc(`coimbatore_${today}`);
+}
+
+function renderTeamButtons() {
+    const container = document.getElementById('teamButtons');
+    container.innerHTML = '';
+    Object.keys(teams).forEach(team => {
+        const btn = document.createElement('button');
+        btn.textContent = team;
+        btn.className = "px-4 py-2 rounded-full text-sm sm:text-base team-btn " +
+            (team === currentTeam
+                ? "bg-orange-500 text-white shadow-md"
+                : "bg-purple-600 text-white hover:bg-purple-700");
+        btn.onclick = () => switchTeam(team);
+        container.appendChild(btn);
+    });
+
+    // Update dropdowns
+    updateDropdown('newMemberTeam');
+    updateDropdown('deleteTeamSelect');
+}
+
+function updateDropdown(id) {
+    const select = document.getElementById(id);
+    select.innerHTML = '<option value="">-- Select Team --</option>';
+    Object.keys(teams).forEach(team => {
+        const option = document.createElement('option');
+        option.value = team;
+        option.textContent = team;
+        select.appendChild(option);
+    });
+}
+
+function switchTeam(teamName) {
+    currentTeam = teamName;
+    renderTeamButtons();
+    renderTable();
+}
+
+function renderTable() {
+    const tbody = document.getElementById("attendance-body");
+    tbody.innerHTML = "";
+    const teamData = teams[currentTeam] || [];
+
+    getAttendanceDocRef().onSnapshot(doc => {
+        const savedData = doc.exists ? doc.data()[currentTeam] || [] : [];
+
+        tbody.innerHTML = "";
+        teamData.forEach((name, index) => {
+            const row = document.createElement("tr");
+            row.className = "hover:bg-gray-50";
+            const savedRow = savedData.find(e => e.name === name) || {};
+            const attendance = savedRow.attendance || "";
+            const permission = savedRow.permission || "";
+            const reason = savedRow.reason || "";
+
+            row.innerHTML = `
+              <td class="py-3 border">${index + 1}</td>
+              <td class="py-3 border font-medium">${name}</td>
+              <td class="py-3 border">
+                <select onchange="handleAttendanceChange(this)" class="attendance w-full px-2 py-1 border rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <option value="">-- Select --</option>
+                  <option value="Present" ${attendance === "Present" ? "selected" : ""}>Present</option>
+                  <option value="Absent" ${attendance === "Absent" ? "selected" : ""}>Absent</option>
+                </select>
+              </td>
+              <td class="py-3 border">
+                <select class="permission w-full px-2 py-1 border rounded ${attendance === "Absent" ? "focus:ring-2 focus:ring-blue-500 focus:border-transparent" : "bg-gray-100"}" ${attendance === "Absent" ? "" : "disabled"}>
+                  <option value="">-- Select --</option>
+                  <option value="With Permission" ${permission === "With Permission" ? "selected" : ""}>With Permission</option>
+                  <option value="Without Permission" ${permission === "Without Permission" ? "selected" : ""}>Without Permission</option>
+                </select>
+              </td>
+              <td class="py-3 border">
+                <input type="text" class="cover w-full px-2 py-1 border rounded ${attendance === "Absent" ? "focus:ring-2 focus:ring-blue-500 focus:border-transparent" : "bg-gray-100"}" placeholder="Enter reason..." value="${reason}" ${attendance === "Absent" ? "" : "disabled"}>
+              </td>
+              <td class="py-3 border">
+                <button onclick="deleteEmployee('${name}')" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 action-btn">Delete</button>
+              </td>
+            `;
+            tbody.appendChild(row);
+        });
+        updateCounts();
+    });
+}
+
+function handleAttendanceChange(selectElement) {
+    const row = selectElement.closest("tr");
+    const permissionSelect = row.querySelector(".permission");
+    const coverInput = row.querySelector(".cover");
+
+    if (selectElement.value === "Absent") {
+        permissionSelect.disabled = false;
+        coverInput.disabled = false;
+        permissionSelect.classList.remove("bg-gray-100");
+        permissionSelect.classList.add("focus:ring-2", "focus:ring-blue-500", "focus:border-transparent");
+        coverInput.classList.remove("bg-gray-100");
+        coverInput.classList.add("focus:ring-2", "focus:ring-blue-500", "focus:border-transparent");
+    } else {
+        permissionSelect.disabled = true;
+        coverInput.disabled = true;
+        permissionSelect.value = "";
+        coverInput.value = "";
+        permissionSelect.classList.add("bg-gray-100");
+        permissionSelect.classList.remove("focus:ring-2", "focus:ring-blue-500", "focus:border-transparent");
+        coverInput.classList.add("bg-gray-100");
+        coverInput.classList.remove("focus:ring-2", "focus:ring-blue-500", "focus:border-transparent");
+    }
+    updateCounts();
+}
+
+async function saveToFirestore() {
+    const rows = document.querySelectorAll("#attendance-body tr");
+    const data = [];
+    rows.forEach(row => {
+        const name = row.cells[1].textContent;
+        const attendance = row.querySelector(".attendance").value;
+        const permission = row.querySelector(".permission").value;
+        const reason = row.querySelector(".cover").value;
+        data.push({ name, attendance, permission, reason });
+    });
+
+    try {
+        await getAttendanceDocRef().set({ [currentTeam]: data }, { merge: true });
+        Swal.fire({
+            title: 'Success!',
+            text: `Attendance saved for ${currentTeam} team`,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+        });
+        if (window.opener && typeof window.opener.forceRefresh === 'function') {
+            window.opener.forceRefresh();
+        }
+    } catch (error) {
+        console.error("Error saving attendance data: ", error);
+        Swal.fire({
+            title: 'Error!',
+            text: 'Failed to save attendance data',
+            icon: 'error'
+        });
+    }
+}
+
+function updateCounts() {
+    const rows = document.querySelectorAll("#attendance-body tr");
+    let present = 0, absent = 0;
+    rows.forEach(row => {
+        if (row.querySelector(".attendance").value === "Present") present++;
+        else if (row.querySelector(".attendance").value === "Absent") absent++;
+    });
+    document.getElementById("presentCount").textContent = present;
+    document.getElementById("absentCount").textContent = absent;
+}
+
+// Event Listeners
+document.getElementById('showAddCardBtn').addEventListener('click', () => {
+    document.getElementById('addMemberCard').classList.toggle('hidden');
+});
+document.getElementById('showAddTeamCardBtn').addEventListener('click', () => {
+    document.getElementById('addTeamCard').classList.toggle('hidden');
+});
+document.getElementById('showDeleteTeamCardBtn').addEventListener('click', () => {
+    document.getElementById('deleteTeamCard').classList.toggle('hidden');
+});
+document.getElementById('submitAttendanceBtn').addEventListener('click', saveToFirestore);
+
+document.getElementById('addMemberForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const name = document.getElementById('newMemberName').value.trim();
+    const team = document.getElementById('newMemberTeam').value;
+    
+    if (!name || !team) {
+        Swal.fire({
+            title: 'Error!',
+            text: 'Please fill all fields',
+            icon: 'error'
+        });
+        return;
+    }
+
+    try {
+        await db.collection('teams').doc('coimbatore').update({
+            [team]: firebase.firestore.FieldValue.arrayUnion(name)
+        });
+        this.reset();
+        document.getElementById('addMemberCard').classList.add('hidden');
+        Swal.fire({
+            title: 'Success!',
+            text: `Member added to ${team} team`,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } catch (error) {
+        Swal.fire({
+            title: 'Error!',
+            text: 'Failed to add member: ' + error.message,
+            icon: 'error'
+        });
+    }
+});
+
+document.getElementById('addTeamForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const teamName = document.getElementById('newTeamName').value.trim();
+    
+    if (!teamName) {
+        Swal.fire({
+            title: 'Error!',
+            text: 'Please enter a team name',
+            icon: 'error'
+        });
+        return;
+    }
+
+    if (teams[teamName]) {
+        Swal.fire({
+            title: 'Error!',
+            text: 'Team already exists',
+            icon: 'error'
+        });
+        return;
+    }
+
+    try {
+        await db.collection('teams').doc('coimbatore').set({ [teamName]: [] }, { merge: true });
+        this.reset();
+        document.getElementById('addTeamCard').classList.add('hidden');
+        Swal.fire({
+            title: 'Success!',
+            text: `Team ${teamName} created`,
+            icon: 'success',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    } catch (error) {
+        Swal.fire({
+            title: 'Error!',
+            text: 'Failed to create team: ' + error.message,
+            icon: 'error'
+        });
+    }
+});
+
+document.getElementById('deleteTeamForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const teamName = document.getElementById('deleteTeamSelect').value;
+    
+    if (!teamName) {
+        Swal.fire({
+            title: 'Error!',
+            text: 'Please select a team',
+            icon: 'error'
+        });
+        return;
+    }
+
+    const { isConfirmed } = await Swal.fire({
+        title: 'Are you sure?',
+        text: `You are about to delete the ${teamName} team and all its members`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (isConfirmed) {
+        try {
+            await db.collection('teams').doc('coimbatore').update({
+                [teamName]: firebase.firestore.FieldValue.delete()
+            });
+            this.reset();
+            document.getElementById('deleteTeamCard').classList.add('hidden');
+            Swal.fire({
+                title: 'Deleted!',
+                text: `Team ${teamName} has been deleted`,
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } catch (error) {
+            Swal.fire({
+                title: 'Error!',
+                text: 'Failed to delete team: ' + error.message,
+                icon: 'error'
+            });
+        }
+    }
+});
+
+async function deleteEmployee(employeeName) {
+    const { isConfirmed } = await Swal.fire({
+        title: 'Are you sure?',
+        text: `Delete ${employeeName} from ${currentTeam} team?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (isConfirmed) {
+        try {
+            await db.collection('teams').doc('coimbatore').update({
+                [currentTeam]: firebase.firestore.FieldValue.arrayRemove(employeeName)
+            });
+            Swal.fire({
+                title: 'Deleted!',
+                text: `${employeeName} has been removed`,
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } catch (error) {
+            Swal.fire({
+                title: 'Error!',
+                text: 'Failed to delete employee: ' + error.message,
+                icon: 'error'
+            });
+        }
+    }
+}
+
+// Initialize the app
+document.addEventListener("DOMContentLoaded", () => {
+    // Set current date
+    const now = new Date();
+    const day = String(now.getUTCDate()).padStart(2, '0');
+    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const year = now.getUTCFullYear();
+    document.getElementById("currentDate").textContent = `${day}-${month}-${year}` + " (UTC)";
+    document.getElementById("currentDay").textContent = now.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+
+    // Listen for team updates
+    db.collection('teams').doc('coimbatore').onSnapshot(doc => {
+        if (doc.exists) {
+            Object.assign(teams, doc.data());
+            renderTeamButtons();
+            if (!teams[currentTeam]) {
+                currentTeam = Object.keys(teams)[0] || "SPI";
+            }
+            renderTable();
+        }
+    });
+
+    // Listen for attendance updates
+    getAttendanceDocRef().onSnapshot(doc => {
+        if (doc.exists) {
+            renderTable();
+        }
+    });
+});
+</script>
+
+</body>
+</html>
